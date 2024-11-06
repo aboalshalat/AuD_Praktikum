@@ -1,3 +1,3 @@
-D:/Semesters/5.te_Semester/Algorithmus_und_Datenstruktur/untitled/cmake-build-debug/CMakeFiles/Praktikum_1.dir
-D:/Semesters/5.te_Semester/Algorithmus_und_Datenstruktur/untitled/cmake-build-debug/CMakeFiles/edit_cache.dir
-D:/Semesters/5.te_Semester/Algorithmus_und_Datenstruktur/untitled/cmake-build-debug/CMakeFiles/rebuild_cache.dir
+D:/Semesters/5.te_Semester/Algorithmus_und_Datenstruktur/aud_Prakikum/cmake-build-debug/CMakeFiles/Praktikum_1.dir
+D:/Semesters/5.te_Semester/Algorithmus_und_Datenstruktur/aud_Prakikum/cmake-build-debug/CMakeFiles/edit_cache.dir
+D:/Semesters/5.te_Semester/Algorithmus_und_Datenstruktur/aud_Prakikum/cmake-build-debug/CMakeFiles/rebuild_cache.dir
