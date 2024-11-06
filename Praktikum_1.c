@@ -20,7 +20,7 @@ void Idelete(struct Element ** first, int key) {
 
 int isEmpty(struct Element *first) {
     if(first == NULL) {
-        return 1;
+        return 2;
     } else {
         return 0;
     }
