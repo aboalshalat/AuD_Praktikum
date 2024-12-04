@@ -1,135 +1,112 @@
-#include<stdio.h>
-#include<stdlib.h>
+#include <stdio.h>
+#include <unistd.h>
+#include "Praktikum_2.h"
 
-struct Element{
-    int key;
-    struct Element *next;
-};
-
-struct Element * lInit();
-void lInsert (struct Element ** first, int key);
-int isEmpty (struct Element * first);
-void printList (struct Element * first);
-void lClear(struct Element **first);
-
-struct Element * lInit(){
-    struct Element * e = calloc(1, sizeof(struct Element));
-    if(!e)
-    {
-        printf("Error allocating memory for opt\n");
-        exit(1);
-    }
-    e->key = 0;
-    e->next = NULL;
-    return e;
-}
-void lInsert (struct Element ** first, int key){
-    struct Element * newElement = lInit();
-    newElement->key = key;
-
-    if (isEmpty(*first) || key <= (*first)->key) {
-        newElement->next = *first;
-        *first = newElement;
-    } else {
-        struct Element *current = *first;
-        while (!isEmpty(current->next) && current->next->key < key) {
-            current = current->next;
-        }
-        newElement->next = current->next;
-        current->next = newElement;
+int main(){
+    if (springer(0,0,1)==0){
+        printf("Es wurde eine Loesung in %ld Schritte gefunden \n", totalTimesCalled);
+    }else{
+        printf("Es konnte keine Loesung gefunden werden. Es wurden %ld Schritte ausgefuehrt \n", totalTimesCalled);
     }
 }
 
-int lDelete (struct Element ** first, int key){
-    struct Element * current = *first;
-    struct Element * previous = NULL;
-    while (!isEmpty(current) && key != current->key){
-        if(current->key > key ) return -1;
-        previous = current;
-        current = current->next;
-    }
-    if (isEmpty(current)){
+int springer ( int zeile, int spalte,  int num){
+    totalTimesCalled++;
+    // Logausgabe alle 30000000 Aufrufe
+    if(totalTimesCalled%30000000==0)
+        printf("Spruenge bis jetzt: %ld \n", totalTimesCalled);
+
+    // Überprüfen, ob die Position auf dem Schachbrett liegt
+    if(schachbrett[zeile][spalte] >= 1)
         return -1;
-    }
-    if (isEmpty(previous)){
-        *first = current->next;
-    } else {
-        previous->next = current->next;
-    }
 
-    free(current);
-    return 1;
-}
-int isEmpty (struct Element * first){
-    if (first == NULL) {
-        return 1;
-    } else {
+    // Überprüfen, ob alle Felder besucht wurden
+    if(num==hoehe*breite){
+        printSchachbrett(zeile, spalte);
+        // Animation des Springers für die gefundene Lösung
+        //animateSpringer();
         return 0;
     }
-}
-void printList (struct Element * first){
-    struct Element* current = first;
-    if (current == NULL) {
-        return;
+
+    // Setze die Position auf dem Schachbrett
+    schachbrett[zeile][spalte] = num;
+    zuege[num] = zeile*spalte+spalte; // Speichere den Spielzug
+
+    // Rekursiver Aufruf für alle möglichen Spielzüge
+    if(zeile+2 <= (hoehe-1) && spalte+1 <= (breite-1)){
+        if(springer(zeile+2, spalte+1, num+1)==0) return 0;
     }
-    while (!isEmpty(current))
-    {
-        printf("%d",current->key);
-        current = current->next;
-        if (!isEmpty(current)){
-            printf(", ");
-        }
+
+    if(zeile+1 <= (hoehe-1) && spalte+2 <= (breite-1)){
+        if(springer(zeile+1, spalte+2, num+1)==0) return 0;
     }
-}
-void lClear(struct Element **first) {
-    struct Element *current = *first;
-    while (current != NULL) {
-        struct Element *temp = current;
-        current = current->next;
-        free(temp);
+
+    if(zeile-1 >= 0 && spalte+2 <= (breite-1)){
+        if(springer(zeile-1, spalte+2, num+1)==0) return 0;
     }
-    *first = NULL;
+
+    if(zeile-2 >= 0 && spalte+1 <= (breite-1)){
+        if(springer(zeile-2, spalte+1, num+1)==0) return 0;
+    }
+
+    if(zeile-2 >= 0 && spalte-1 >= 0){
+        if(springer(zeile-2, spalte-1, num+1)==0) return 0;
+    }
+
+    if(zeile-1 >= 0 && spalte-2 >= 0){
+        if(springer(zeile-1, spalte-2, num+1)==0) return 0;
+    }
+
+    if(zeile+1 <= (hoehe-1) && spalte-2 >= 0){
+        if(springer(zeile+1, spalte-2, num+1)==0) return 0;
+    }
+
+    if(zeile+2 <= (hoehe-1) && spalte-1 >= 0){
+        if(springer(zeile+2, spalte-1, num+1)==0) return 0;
+    }
+    // Rückgängig machen, wenn keine Lösung gefunden wurde
+    schachbrett[zeile][spalte] = 0;
+
+    // Rückgabe -1, wenn keine Lösung gefunden wurde
+    return -1;
 }
-int main2(){
-    struct Element *list = NULL;
-    int key,input;
-    int cancel = 0;
-    do {
-        puts("");
-        puts("______________________________________________________________");
-        puts("|                          Menü                              |");
-        puts("|  1. Sortiertes Einfuegen eines Elemente                    |");
-        puts("|  2. Loeschen und Ausgeben des Elementes mit Schluessel key |");
-        puts("|  3. Ausgeben der Liste                                     |");
-        puts("|  4. Beenden des Programms                                  |");
-        puts("|                                                            |");
-        puts("|  Bitte geben Sie die Ziffer der gewuenschten Funktion ein: |");
-        puts("|____________________________________________________________|");
-        scanf("%d", &input);
-        switch (input) {
-            case 1:
-                printf("Geben Sie den Key ein: ");
-                scanf("%d", &key);
-                lInsert(&list, key);
-                break;
-            case 2:
-                printf("Geben Sie den Key des zu loeschenden Elements ein: ");
-                scanf("%d", &key);
-                if (lDelete(&list, key) == -1) {
-                    printf("Element mit Key %d wurde nicht gefunden.\n", key);
-                } else {
-                    printf("Element mit Key %d wurde gelöscht.\n", key);
+
+void printSchachbrett(int zeile, int spalte){
+    printf("\n");
+    for (int i = 0; i < hoehe; i++){
+        for (int j = 0; j < breite; j++){
+            if(i==zeile && j == spalte){
+                printf("S  ");
+            }else {
+                if(schachbrett[i][j]>9) {
+                    printf("%d ", schachbrett[i][j]);
+                }else{
+                    printf("%d  ", schachbrett[i][j]);
                 }
-                break;
-            case 3:
-                printf("Liste:\n");
-                printList(list);
-                break;
-            case 4:
-                lClear(&list); // Freigabe des Speichers der Liste
-                cancel = 1;
-                break;
+            }
         }
-    } while(!cancel);
-    return 0;
+        printf("\n");
+    }
+    printf("\n");
+    printf("\n");
+}
+
+void animateSpringer(){
+    for(int i = 0; i<hoehe;i++){
+        for(int j = 0; j<breite; j++) {
+            schachbrett[i][j] = 0;
+        }
+    }
+    for(int zug=0; zug<hoehe*breite;zug++){
+        sleep(1);
+        int feld = zuege[zug];
+        int spalte = feld%breite-1;
+        int zeile = (feld-spalte)/hoehe;
+        for(int zZeile=0; zZeile<feld; zZeile=zZeile+breite){
+            zeile = zZeile;
+        }
+        spalte=feld-zeile*breite;
+        schachbrett[zeile][spalte]= zug;
+        printSchachbrett(zeile,spalte);
+    }
 }
